@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Oven Browser Extension Manager — Load unpacked Chrome extensions, install .crx packages, and inspect permissions." />
-    <title>Extensions — Oven Browser</title>
+    <meta name="description" content="Extensions — Oven Browser" />
+    <title>Extensions</title>
     <link rel="stylesheet" href="oven://assets/styles/tokens.css" />
     <link rel="stylesheet" href="oven://assets/pages/internal.css" />
   </head>
@@ -12,35 +12,34 @@
     <div class="internal-container">
       <nav class="internal-nav">
         <div class="internal-brand">
-          <span class="internal-ember"></span>
-          <strong>oven://extensions</strong>
-          <span class="tag amber">Manifest V3 Compatible</span>
+          <span class="tabular">oven://extensions</span>
+          <span class="tag">Manifest V3</span>
         </div>
         <div class="internal-links">
-          <a class="nav-pill" href="oven://newtab">Start</a>
+          <a class="nav-pill" href="oven://newtab">New Tab</a>
           <a class="nav-pill is-active" href="oven://extensions">Extensions</a>
           <a class="nav-pill" href="oven://history">History</a>
         </div>
       </nav>
 
-      <h1>Chrome Extension Manager</h1>
+      <h1>Extensions</h1>
       <p class="subtitle">
-        Load unpacked developer folders, install packed <code>.crx</code> archives, or fetch directly from the Chrome Web Store.
+        Load unpacked developer folders, install <code>.crx</code> archives, or install by Chrome Web Store ID.
       </p>
 
       <div id="ext-status-msg" class="status-msg" role="alert"></div>
 
       <section class="toolbar-card">
-        <button id="btn-load-unpacked" class="btn btn-amber">Load Unpacked Folder…</button>
-        <button id="btn-install-crx" class="btn">Install .crx / .zip File…</button>
+        <button id="btn-load-unpacked" class="btn btn-primary">Load Unpacked…</button>
+        <button id="btn-install-crx" class="btn">Install .crx…</button>
 
-        <form id="webstore-install-form" style="display:flex; flex:1; min-width:260px; gap:8px;">
+        <form id="webstore-install-form" style="display:flex; flex:1; min-width:250px; gap:8px;">
           <input
             id="webstore-id-input"
             class="text-input"
             style="flex:1;"
             type="text"
-            placeholder="Chrome Web Store URL or 32-char Extension ID (or local folder path)"
+            placeholder="Chrome Web Store URL, Extension ID, or local path"
           />
           <button type="submit" class="btn" id="btn-install-id">Install</button>
         </form>

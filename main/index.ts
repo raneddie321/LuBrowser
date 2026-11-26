@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, session } from 'electron';
 import path from 'node:path';
 import { OvenAdblocker } from './adblocker';
 import { OvenCoolingScheduler } from './cooling-scheduler';
@@ -187,6 +187,144 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('oven:open-new-window', (_event, incognito = false) => {
     windowManager.createBrowserWindow({ incognito: Boolean(incognito) });
+  });
+
+  ipcMain.handle('oven:show-browser-menu', (event, x?: number, y?: number) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const ctrl = windowManager.getControllerForChromeSender(event.sender);
+    if (!win || !ctrl || win.isDestroyed()) return;
+
+    const settings = storage.getSettings();
+    const adStats = adblocker.getStats();
+
+    const setEngine = (engine: BrowserSettings['searchEngine']): void => {
+      storage.updateSettings({ searchEngine: engine });
+      for (const c of windowManager.getAllControllers()) c.emitWindowState();
+    };
+
+    const menu = Menu.buildFromTemplate([
+      {
+        label: 'New Tab',
+        accelerator: 'CmdOrCtrl+T',
+        click: () => ctrl.createTab('oven://newtab', true),
+      },
+      {
+        label: 'New Temp / Incognito Window',
+        accelerator: 'CmdOrCtrl+Shift+N',
+        click: () => windowManager.createBrowserWindow({ incognito: true }),
+      },
+      {
+        label: 'Reopen Closed Tab',
+        accelerator: 'CmdOrCtrl+Shift+T',
+        enabled: ctrl.getSnapshot().closedTabsCount > 0,
+        click: () => ctrl.reopenClosedTab(),
+      },
+      { type: 'separator' },
+      {
+        label: 'Extensions',
+        click: () => ctrl.createTab('oven://extensions', true),
+      },
+      {
+        label: 'History',
+        click: () => ctrl.createTab('oven://history', true),
+      },
+      {
+        label: 'Downloads',
+        click: () => win.webContents.send('oven:open-drawer', 'downloads'),
+      },
+      { type: 'separator' },
+      {
+        label: 'Memory & Cooling Inspector',
+        click: () => win.webContents.send('oven:open-drawer', 'ram'),
+      },
+      {
+        label: 'Cool Down All Background Tabs',
+        click: () => {
+          void ctrl.coolDownAllBackground().then(() => ramMonitor.broadcastNow());
+        },
+      },
+      {
+        label: `Ad & Tracker Shield (${adStats.totalBlocked} blocked)`,
+        type: 'checkbox',
+        checked: adStats.enabled,
+        click: (item) => {
+          storage.updateSettings({ adblockEnabled: item.checked });
+          const next = adblocker.setEnabled(item.checked);
+          windowManager.broadcastToAllChromeWindows('oven:adblock-stats', next);
+          for (const c of windowManager.getAllControllers()) c.emitWindowState();
+        },
+      },
+      { type: 'separator' },
+      {
+        label: 'Vertical Tab Sidebar',
+        type: 'checkbox',
+        checked: settings.sidebarMode,
+        click: (item) => {
+          storage.updateSettings({ sidebarMode: item.checked });
+          for (const c of windowManager.getAllControllers()) c.emitWindowState();
+        },
+      },
+      {
+        label: 'Show Bookmarks Bar',
+        accelerator: 'CmdOrCtrl+Shift+B',
+        type: 'checkbox',
+        checked: settings.bookmarksBarVisible,
+        click: (item) => {
+          storage.updateSettings({ bookmarksBarVisible: item.checked });
+          for (const c of windowManager.getAllControllers()) c.emitWindowState();
+        },
+      },
+      {
+        label: 'Search Engine',
+        submenu: [
+          { label: 'DuckDuckGo', type: 'radio', checked: settings.searchEngine === 'duckduckgo', click: () => setEngine('duckduckgo') },
+          { label: 'Google', type: 'radio', checked: settings.searchEngine === 'google', click: () => setEngine('google') },
+          { label: 'Brave Search', type: 'radio', checked: settings.searchEngine === 'brave', click: () => setEngine('brave') },
+          { label: 'Startpage', type: 'radio', checked: settings.searchEngine === 'startpage', click: () => setEngine('startpage') },
+        ],
+      },
+    ]);
+
+    menu.popup({
+      window: win,
+      x: typeof x === 'number' ? Math.round(x) : undefined,
+      y: typeof y === 'number' ? Math.round(y) : undefined,
+    });
+  });
+
+  ipcMain.handle('oven:show-tab-context-menu', (event, tabId: string) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const ctrl = windowManager.getControllerForChromeSender(event.sender);
+    if (!win || !ctrl || win.isDestroyed()) return;
+
+    const snap = ctrl.getSnapshot();
+    const tab = snap.tabs.find((t) => t.id === tabId);
+    if (!tab) return;
+
+    const isActive = snap.activeTabId === tabId;
+    const menu = Menu.buildFromTemplate([
+      {
+        label: tab.pinned ? 'Unpin Tab' : 'Pin Tab',
+        click: () => ctrl.togglePinTab(tabId),
+      },
+      {
+        label: tab.muted ? 'Unmute Tab' : 'Mute Tab',
+        click: () => ctrl.toggleMuteTab(tabId),
+      },
+      {
+        label: 'Cool Down Tab (Sleep)',
+        enabled: !isActive && !tab.discarded && !tab.pinned,
+        click: () => {
+          void ctrl.coolDownTab(tabId).then(() => ramMonitor.broadcastNow());
+        },
+      },
+      { type: 'separator' },
+      {
+        label: 'Close Tab',
+        click: () => ctrl.closeTab(tabId),
+      },
+    ]);
+    menu.popup({ window: win });
   });
 
   ipcMain.handle('oven:window-control', (event, action: 'minimize' | 'maximize' | 'close') => {

@@ -10,7 +10,7 @@ function escapeHtml(text: string): string {
 
 export class OvenBookmarksBar extends HTMLElement {
   private bookmarks: BookmarkEntry[] = [];
-  private visible = true;
+  private visible = false;
 
   public connectedCallback(): void {
     this.render();
@@ -29,16 +29,20 @@ export class OvenBookmarksBar extends HTMLElement {
     }
 
     const chips = this.bookmarks
-      .map(
-        (bm) => `
-        <button class="bookmark-chip" data-url="${escapeHtml(bm.url)}" data-id="${escapeHtml(bm.id)}" title="${escapeHtml(
-          bm.url
-        )}">
-          <span>${escapeHtml(bm.title)}</span>
-          <span class="bookmark-chip-remove" data-remove-id="${escapeHtml(bm.id)}" title="Remove bookmark">×</span>
-        </button>
-      `
-      )
+      .map((bm) => {
+        const iconHtml = bm.favicon
+          ? `<img class="bookmark-chip-icon" src="${escapeHtml(bm.favicon)}" alt="" onerror="this.style.display='none';" />`
+          : '';
+        return `
+          <button class="bookmark-chip" data-url="${escapeHtml(bm.url)}" data-id="${escapeHtml(bm.id)}" title="${escapeHtml(
+            bm.url
+          )}">
+            ${iconHtml}
+            <span>${escapeHtml(bm.title)}</span>
+            <span class="bookmark-chip-remove" data-remove-id="${escapeHtml(bm.id)}" title="Remove bookmark">×</span>
+          </button>
+        `;
+      })
       .join('');
 
     this.innerHTML = `<div class="bookmarks-row">${chips}</div>`;

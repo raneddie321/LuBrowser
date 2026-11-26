@@ -1,9 +1,21 @@
 import type { BookmarkEntry, SearchEngineId, TabSnapshot } from '../../main/types';
 
+const ENGINE_LABELS: Record<SearchEngineId, string> = {
+  duckduckgo: 'DuckDuckGo',
+  google: 'Google',
+  brave: 'Brave Search',
+  startpage: 'Startpage',
+};
+
+const ICON_SEARCH = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7.2" cy="7.2" r="4.5"/><path d="M10.7 10.7L13.8 13.8"/></svg>`;
+const ICON_LOCK = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>`;
+const ICON_GLOBE = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M2.6 8h10.8M8 2.5c1.5 1.5 2.2 3.4 2.2 5.5S9.5 12 8 13.5M8 2.5C6.5 4 5.8 5.9 5.8 8S6.5 12 8 13.5"/></svg>`;
+const STAR_OUTLINE = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.2l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4L2.2 6.4l4-.6z"/></svg>`;
+const STAR_FILLED = `<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2.2l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4L2.2 6.4l4-.6z"/></svg>`;
+
 export class OvenOmnibox extends HTMLElement {
   private inputEl!: HTMLInputElement;
-  private schemeEl!: HTMLSpanElement;
-  private engineEl!: HTMLSelectElement;
+  private iconEl!: HTMLSpanElement;
   private starBtn!: HTMLButtonElement;
   private currentTab: TabSnapshot | null = null;
   private isBookmarked = false;
@@ -11,28 +23,23 @@ export class OvenOmnibox extends HTMLElement {
   public connectedCallback(): void {
     this.innerHTML = `
       <div class="omnibox-shell">
-        <span class="omnibox-scheme-badge is-oven" id="omnibox-scheme">OVEN</span>
+        <span class="omnibox-icon" id="omnibox-icon">${ICON_SEARCH}</span>
         <input
           id="omnibox-input"
           class="omnibox-input"
           type="text"
           spellcheck="false"
           autocomplete="off"
-          placeholder="Search or enter address — try oven://extensions"
+          placeholder="Search or enter website name"
         />
-        <select id="search-engine-select" class="engine-select" title="Default Search Engine">
-          <option value="duckduckgo">DDG</option>
-          <option value="google">Google</option>
-          <option value="brave">Brave</option>
-          <option value="startpage">Startpage</option>
-        </select>
-        <button id="bookmark-star-btn" class="bookmark-star-btn" title="Bookmark this page">★</button>
+        <button id="bookmark-star-btn" class="bookmark-star-btn" title="Bookmark this page" aria-label="Bookmark">
+          ${STAR_OUTLINE}
+        </button>
       </div>
     `;
 
     this.inputEl = this.querySelector('#omnibox-input') as HTMLInputElement;
-    this.schemeEl = this.querySelector('#omnibox-scheme') as HTMLSpanElement;
-    this.engineEl = this.querySelector('#search-engine-select') as HTMLSelectElement;
+    this.iconEl = this.querySelector('#omnibox-icon') as HTMLSpanElement;
     this.starBtn = this.querySelector('#bookmark-star-btn') as HTMLButtonElement;
 
     this.inputEl.addEventListener('focus', () => {
@@ -53,13 +60,8 @@ export class OvenOmnibox extends HTMLElement {
       }
     });
 
-    this.engineEl.addEventListener('change', () => {
-      const engine = this.engineEl.value as SearchEngineId;
-      void window.oven.updateSettings({ searchEngine: engine });
-    });
-
     this.starBtn.addEventListener('click', () => {
-      if (!this.currentTab || !this.currentTab.url || this.currentTab.url === 'oven://newtab') return;
+      if (!this.currentTab || !this.currentTab.url || this.currentTab.url.startsWith('oven://newtab')) return;
       this.dispatchEvent(
         new CustomEvent('oven-toggle-bookmark', {
           bubbles: true,
@@ -84,19 +86,25 @@ export class OvenOmnibox extends HTMLElement {
     bookmarks: BookmarkEntry[]
   ): void {
     this.currentTab = activeTab;
-    if (this.engineEl && this.engineEl.value !== searchEngine) {
-      this.engineEl.value = searchEngine;
+    if (this.inputEl) {
+      this.inputEl.placeholder = `Search ${ENGINE_LABELS[searchEngine]} or enter address`;
     }
 
     const url = activeTab?.url ?? '';
-    this.isBookmarked = Boolean(url && bookmarks.some((b) => b.url === url));
-    this.starBtn?.classList.toggle('is-bookmarked', this.isBookmarked);
+    const isNewTab = !url || url === 'oven://newtab' || url === 'oven://newtab/' || url === 'about:blank';
+    this.isBookmarked = Boolean(!isNewTab && bookmarks.some((b) => b.url === url));
+
+    if (this.starBtn) {
+      this.starBtn.style.visibility = isNewTab ? 'hidden' : 'visible';
+      this.starBtn.classList.toggle('is-bookmarked', this.isBookmarked);
+      this.starBtn.innerHTML = this.isBookmarked ? STAR_FILLED : STAR_OUTLINE;
+    }
 
     if (document.activeElement !== this.inputEl) {
       this.syncInputValue(url);
     }
 
-    this.updateSchemeBadge(url);
+    this.updateLeadingIcon(url, isNewTab);
   }
 
   private syncInputValue(url: string): void {
@@ -110,22 +118,16 @@ export class OvenOmnibox extends HTMLElement {
     }
   }
 
-  private updateSchemeBadge(url: string): void {
-    if (!this.schemeEl) return;
-    this.schemeEl.className = 'omnibox-scheme-badge';
-    if (!url || url.startsWith('oven://')) {
-      this.schemeEl.textContent = 'OVEN';
-      this.schemeEl.classList.add('is-oven');
+  private updateLeadingIcon(url: string, isNewTab: boolean): void {
+    if (!this.iconEl) return;
+    this.iconEl.classList.remove('is-secure');
+    if (isNewTab) {
+      this.iconEl.innerHTML = ICON_SEARCH;
     } else if (url.startsWith('https://')) {
-      this.schemeEl.textContent = 'HTTPS';
-      this.schemeEl.classList.add('is-secure');
-    } else if (url.startsWith('chrome-extension://')) {
-      this.schemeEl.textContent = 'EXT';
-      this.schemeEl.classList.add('is-oven');
-    } else if (url.startsWith('http://')) {
-      this.schemeEl.textContent = 'HTTP';
+      this.iconEl.classList.add('is-secure');
+      this.iconEl.innerHTML = ICON_LOCK;
     } else {
-      this.schemeEl.textContent = 'WEB';
+      this.iconEl.innerHTML = ICON_GLOBE;
     }
   }
 }

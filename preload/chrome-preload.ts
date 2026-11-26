@@ -55,6 +55,8 @@ const bridge: OvenChromeBridge = {
   toggleAdblock: (enabled) => ipcRenderer.invoke('oven:toggle-adblock', enabled),
   getExtensions: () => ipcRenderer.invoke('oven:get-extensions'),
   openNewWindow: (incognito) => ipcRenderer.invoke('oven:open-new-window', incognito),
+  showBrowserMenu: (x, y) => ipcRenderer.invoke('oven:show-browser-menu', x, y),
+  showTabContextMenu: (tabId) => ipcRenderer.invoke('oven:show-tab-context-menu', tabId),
   windowControl: (action) => ipcRenderer.invoke('oven:window-control', action),
   onWindowState: (cb) => subscribe<WindowStateSnapshot>('oven:window-state', cb),
   onRamTelemetry: (cb) => subscribe<RamTelemetrySnapshot>('oven:ram-telemetry', cb),
@@ -65,6 +67,7 @@ const bridge: OvenChromeBridge = {
     ipcRenderer.on('oven:focus-omnibox', listener);
     return () => ipcRenderer.removeListener('oven:focus-omnibox', listener);
   },
+  onOpenDrawer: (cb) => subscribe<'ram' | 'downloads'>('oven:open-drawer', cb),
 };
 
 contextBridge.exposeInMainWorld('oven', bridge);

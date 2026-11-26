@@ -33,11 +33,7 @@ class OvenBrowserChromeApp {
   private readonly backBtn = document.getElementById('nav-back-btn') as HTMLButtonElement;
   private readonly fwdBtn = document.getElementById('nav-forward-btn') as HTMLButtonElement;
   private readonly reloadBtn = document.getElementById('nav-reload-btn') as HTMLButtonElement;
-  private readonly sidebarToggleBtn = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement;
-  private readonly adblockBtn = document.getElementById('adblock-shield-btn') as HTMLButtonElement;
-  private readonly adblockBadge = document.getElementById('adblock-badge') as HTMLSpanElement;
-  private readonly downloadsBtn = document.getElementById('downloads-btn') as HTMLButtonElement;
-  private readonly downloadsBadge = document.getElementById('downloads-badge') as HTMLSpanElement;
+  private readonly menuBtn = document.getElementById('browser-menu-btn') as HTMLButtonElement;
 
   private windowState: WindowStateSnapshot | null = null;
   private bookmarks: BookmarkEntry[] = [];
@@ -67,6 +63,10 @@ class OvenBrowserChromeApp {
     window.oven.onAdblockStats((stats) => this.applyAdblockStats(stats));
     window.oven.onDownloadsUpdated((items) => this.applyDownloads(items));
     window.oven.onFocusOmnibox(() => this.omnibox.focusAndSelect());
+    window.oven.onOpenDrawer((panel) => {
+      this.drawer.openPanel(panel);
+      this.syncInsetsToMain();
+    });
 
     this.syncInsetsToMain();
   }
@@ -75,7 +75,6 @@ class OvenBrowserChromeApp {
     this.windowState = state;
     this.shellEl.classList.toggle('is-incognito', state.incognito);
     this.shellEl.classList.toggle('sidebar-mode', state.settings.sidebarMode);
-    this.sidebarToggleBtn.classList.toggle('is-active', state.settings.sidebarMode);
 
     this.topTabStrip.update(state.tabs, state.activeTabId);
     this.sidebarTabStrip.update(state.tabs, state.activeTabId);
@@ -86,7 +85,6 @@ class OvenBrowserChromeApp {
     this.fwdBtn.disabled = !activeTab?.canGoForward;
     this.reloadBtn.title = activeTab?.isLoading ? 'Stop loading' : 'Reload (Ctrl+R)';
 
-    // Point `<browser-action-list>` to the active tab's WebContents ID
     if (this.actionListEl) {
       if (state.incognito) {
         this.actionListEl.style.display = 'none';
@@ -102,15 +100,6 @@ class OvenBrowserChromeApp {
     this.bookmarksBar.update(this.bookmarks, state.settings.bookmarksBarVisible);
     this.drawer.updateData({ settings: state.settings });
 
-    // Show per-tab blocked ad count on shield badge
-    const tabBlocked = activeTab?.blockedAdsCount ?? 0;
-    if (tabBlocked > 0) {
-      this.adblockBadge.style.display = 'inline-flex';
-      this.adblockBadge.textContent = tabBlocked > 99 ? '99+' : String(tabBlocked);
-    } else {
-      this.adblockBadge.style.display = 'none';
-    }
-
     this.syncInsetsToMain();
   }
 
@@ -120,21 +109,10 @@ class OvenBrowserChromeApp {
   }
 
   private applyAdblockStats(stats: AdblockStatsSnapshot): void {
-    this.adblockBtn.classList.toggle('is-active', stats.enabled);
-    this.adblockBtn.title = stats.enabled
-      ? `Network Ad & Tracker Shield Active — ${stats.totalBlocked} blocked total`
-      : 'Network Ad & Tracker Shield Paused';
     this.drawer.updateData({ adblock: stats });
   }
 
   private applyDownloads(items: DownloadItemSnapshot[]): void {
-    const activeCount = items.filter((d) => d.state === 'progressing').length;
-    if (activeCount > 0) {
-      this.downloadsBadge.style.display = 'inline-flex';
-      this.downloadsBadge.textContent = String(activeCount);
-    } else {
-      this.downloadsBadge.style.display = 'none';
-    }
     this.drawer.updateData({ downloads: items });
   }
 
@@ -149,11 +127,6 @@ class OvenBrowserChromeApp {
       void window.oven.windowControl('close');
     });
 
-    this.sidebarToggleBtn.addEventListener('click', () => {
-      const next = !(this.windowState?.settings.sidebarMode ?? false);
-      void window.oven.updateSettings({ sidebarMode: next });
-    });
-
     this.backBtn.addEventListener('click', () => void window.oven.goBack());
     this.fwdBtn.addEventListener('click', () => void window.oven.goForward());
     this.reloadBtn.addEventListener('click', () => {
@@ -162,22 +135,9 @@ class OvenBrowserChromeApp {
       else void window.oven.reload();
     });
 
-    this.adblockBtn.addEventListener('click', () => {
-      this.drawer.togglePanel('ram');
-      this.syncInsetsToMain();
-    });
-
-    document.getElementById('extensions-page-btn')?.addEventListener('click', () => {
-      void window.oven.createTab('oven://extensions', true);
-    });
-
-    this.downloadsBtn.addEventListener('click', () => {
-      this.drawer.togglePanel('downloads');
-      this.syncInsetsToMain();
-    });
-
-    document.getElementById('incognito-win-btn')?.addEventListener('click', () => {
-      void window.oven.openNewWindow(true);
+    this.menuBtn.addEventListener('click', () => {
+      const rect = this.menuBtn.getBoundingClientRect();
+      void window.oven.showBrowserMenu(Math.round(rect.left), Math.round(rect.bottom + 4));
     });
 
     document.addEventListener('oven-open-drawer', ((ev: CustomEvent<{ panel: 'ram' | 'downloads' }>) => {
@@ -201,7 +161,7 @@ class OvenBrowserChromeApp {
         if (this.windowState) {
           this.applyWindowState(this.windowState);
         }
-        this.showToast(added ? 'Saved to Bookmarks Bar' : 'Removed from Bookmarks');
+        this.showToast(added ? 'Bookmark saved' : 'Bookmark removed');
       });
     }) as EventListener);
 
@@ -222,11 +182,13 @@ class OvenBrowserChromeApp {
     if (res.skippedAudible > 0) guardNotes.push(`${res.skippedAudible} playing audio`);
     if (res.skippedDirtyForm > 0) guardNotes.push(`${res.skippedDirtyForm} with unsaved form`);
 
-    const suffix = guardNotes.length > 0 ? ` (kept ${guardNotes.join(', ')})` : '';
+    const suffix = guardNotes.length > 0 ? ` · kept ${guardNotes.join(', ')}` : '';
     if (res.cooledCount > 0) {
-      this.showToast(`Cooled ${res.cooledCount} background tab${res.cooledCount > 1 ? 's' : ''} · ~${res.freedMemoryMB} MB freed${suffix}`);
+      this.showToast(
+        `Put ${res.cooledCount} background tab${res.cooledCount > 1 ? 's' : ''} to sleep (~${res.freedMemoryMB} MB freed${suffix})`
+      );
     } else {
-      this.showToast(`All eligible background tabs are already cool${suffix}`);
+      this.showToast(`All eligible background tabs are already sleeping${suffix}`);
     }
   }
 
@@ -255,7 +217,7 @@ class OvenBrowserChromeApp {
         void window.oven.openNewWindow(true);
       } else if (key === 'b' && ev.shiftKey && !ev.altKey) {
         ev.preventDefault();
-        const next = !(this.windowState?.settings.bookmarksBarVisible ?? true);
+        const next = !(this.windowState?.settings.bookmarksBarVisible ?? false);
         void window.oven.updateSettings({ bookmarksBarVisible: next });
       }
     });

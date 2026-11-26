@@ -208,12 +208,15 @@ export interface OvenChromeBridge {
   toggleAdblock: (enabled: boolean) => Promise<AdblockStatsSnapshot>;
   getExtensions: () => Promise<ExtensionInfo[]>;
   openNewWindow: (incognito?: boolean) => Promise<void>;
+  showBrowserMenu: (x?: number, y?: number) => Promise<void>;
+  showTabContextMenu: (tabId: string) => Promise<void>;
   windowControl: (action: 'minimize' | 'maximize' | 'close') => Promise<void>;
   onWindowState: (cb: (state: WindowStateSnapshot) => void) => () => void;
   onRamTelemetry: (cb: (telemetry: RamTelemetrySnapshot) => void) => () => void;
   onDownloadsUpdated: (cb: (downloads: DownloadItemSnapshot[]) => void) => () => void;
   onAdblockStats: (cb: (stats: AdblockStatsSnapshot) => void) => () => void;
   onFocusOmnibox: (cb: () => void) => () => void;
+  onOpenDrawer: (cb: (panel: 'ram' | 'downloads') => void) => () => void;
 }
 
 export interface OvenInternalBridge {

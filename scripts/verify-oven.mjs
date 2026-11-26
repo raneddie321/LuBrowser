@@ -187,6 +187,11 @@ async function main() {
     assert.equal(darkReader.hasBackgroundWorker, true);
     console.log(`   -> Loaded: ${darkReader.name} v${darkReader.version} (ID: ${darkReader.id}, MV${darkReader.manifestVersion})`);
 
+    await sleep(600);
+    await callHarness(harnessPort, '/screenshot', {
+      path: path.join(screenshotDir, '00-clean-default-newtab.png'),
+    });
+
     // 2. Verify Network Adblocker + Dark Reader MV3 Content Injection + Same-Site Process Consolidation
     console.log('[verify] 3/7 Verifying network ad-blocker, Dark Reader DOM transformation, and --process-per-site...');
     const { tabId: articleTabId } = await callHarness(harnessPort, '/create-tab', {

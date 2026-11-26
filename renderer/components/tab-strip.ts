@@ -8,17 +8,24 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function monogramForTab(tab: TabSnapshot): string {
-  if (tab.url.startsWith('oven://extensions')) return 'EX';
-  if (tab.url.startsWith('oven://history')) return 'HI';
-  if (tab.url.startsWith('oven://')) return 'OV';
-  try {
-    const host = new URL(tab.url).hostname.replace(/^www\./, '');
-    return (host[0] ?? 'W').toUpperCase();
-  } catch {
-    return 'W';
+function fallbackIconSvg(tab: TabSnapshot): string {
+  if (tab.url.startsWith('oven://extensions')) {
+    return `<span class="tab-favicon-svg"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M6.5 2.5a1.5 1.5 0 0 1 3 0V4h2.5a1 1 0 0 1 1 1v2.5h-1.2a1.3 1.3 0 1 0 0 2.6H13V12.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1H6.5V2.5z"/></svg></span>`;
   }
+  if (tab.url.startsWith('oven://history')) {
+    return `<span class="tab-favicon-svg"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.2"/></svg></span>`;
+  }
+  if (tab.url.startsWith('oven://newtab') || !tab.url) {
+    return `<span class="tab-favicon-svg"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/></svg></span>`;
+  }
+  return `<span class="tab-favicon-svg"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="8" cy="8" r="5.5"/><path d="M2.7 8h10.6M8 2.5c1.6 1.5 2.3 3.4 2.3 5.5S9.6 12 8 13.5M8 2.5C6.4 4 5.7 5.9 5.7 8S6.4 12 8 13.5"/></svg></span>`;
 }
+
+const SNOWFLAKE_SVG = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 2v12M2.8 5l10.4 6M13.2 5L2.8 11"/></svg>`;
+const CLOSE_SVG = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3L3 9"/></svg>`;
+const AUDIO_ON_SVG = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h2.8L9.5 3.5v9L5.8 9.5H3z"/><path d="M11.8 5.8a3.2 3.2 0 0 1 0 4.4"/></svg>`;
+const AUDIO_OFF_SVG = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h2.8L9.5 3.5v9L5.8 9.5H3z"/><path d="M11.5 6.2l3 3.6M14.5 6.2l-3 3.6"/></svg>`;
+const PLUS_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>`;
 
 export class OvenTabStrip extends HTMLElement {
   private tabs: TabSnapshot[] = [];
@@ -50,61 +57,51 @@ export class OvenTabStrip extends HTMLElement {
           .join(' ');
 
         const showTitle = !tab.pinned || this.vertical;
-        const monogram = escapeHtml(monogramForTab(tab));
+        const fallback = fallbackIconSvg(tab);
         const faviconHtml = tab.favicon
-          ? `<img class="tab-favicon" src="${escapeHtml(tab.favicon)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" /><span class="tab-favicon-fallback" style="display:none;">${monogram}</span>`
-          : `<span class="tab-favicon-fallback">${monogram}</span>`;
+          ? `<img class="tab-favicon" src="${escapeHtml(tab.favicon)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" /><span class="tab-favicon-svg" style="display:none;"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="8" cy="8" r="5.5"/></svg></span>`
+          : fallback;
 
         const audioBtnHtml =
           tab.audible || tab.muted
-            ? `<button class="tab-micro-btn audio-btn" data-action="mute" data-tab-id="${escapeHtml(tab.id)}" title="${
-                tab.muted ? 'Unmute tab' : 'Tab playing audio (protected from Cool Down) — click to mute'
-              }">${tab.muted ? '🔇' : '🔊'}</button>`
+            ? `<button class="tab-audio-btn" data-action="mute" data-tab-id="${escapeHtml(tab.id)}" title="${
+                tab.muted ? 'Unmute tab' : 'Playing audio — click to mute'
+              }">${tab.muted ? AUDIO_OFF_SVG : AUDIO_ON_SVG}</button>`
             : '';
 
-        const cooledBadgeHtml = tab.discarded
-          ? `<span class="tab-cooled-badge" title="Cooled / Sleeping tab — 0 MB live renderer (${tab.freedMemoryMB} MB freed). Click to wake.">❄</span>`
+        const cooledIconHtml = tab.discarded
+          ? `<span class="tab-cooled-icon" title="Sleeping tab — 0 MB RAM (${tab.freedMemoryMB} MB saved). Click to wake.">${SNOWFLAKE_SVG}</span>`
           : '';
 
         const dirtyDotHtml =
           !tab.discarded && tab.hasUnsavedInput
-            ? `<span class="tab-dirty-dot" title="Active form input detected — protected from auto Cool Down"></span>`
+            ? `<span class="tab-dirty-dot" title="Unsaved form input — protected from sleeping"></span>`
             : '';
-
-        const hoverActionsHtml = !tab.pinned || this.vertical
-          ? `<span class="tab-hover-actions">
-              <button class="tab-micro-btn" data-action="pin" data-tab-id="${escapeHtml(tab.id)}" title="${
-                tab.pinned ? 'Unpin tab' : 'Pin tab (never auto-cooled)'
-              }">${tab.pinned ? '◈' : '◇'}</button>
-              ${
-                !isActive && !tab.discarded && !tab.pinned
-                  ? `<button class="tab-micro-btn" data-action="cool" data-tab-id="${escapeHtml(
-                      tab.id
-                    )}" title="Cool Down tab immediately">❄</button>`
-                  : ''
-              }
-            </span>`
-          : '';
 
         const closeBtnHtml =
           !tab.pinned || this.vertical
-            ? `<button class="tab-micro-btn" data-action="close" data-tab-id="${escapeHtml(tab.id)}" title="Close tab (Ctrl+W)">✕</button>`
+            ? `<button class="tab-close-btn" data-action="close" data-tab-id="${escapeHtml(tab.id)}" title="Close tab" aria-label="Close tab">${CLOSE_SVG}</button>`
             : '';
 
-        const tooltipParts = [tab.title || tab.url];
-        if (tab.discarded) tooltipParts.push(`Cooled (${tab.freedMemoryMB} MB saved)`);
-        else if (tab.memoryMB > 0) tooltipParts.push(`${tab.memoryMB} MB RAM`);
-        if (tab.pinned) tooltipParts.push('Pinned');
+        const displayTitle =
+          tab.url === 'oven://newtab' || tab.url === 'oven://newtab/'
+            ? 'New Tab'
+            : tab.title || tab.url;
 
-        const badgesInner = [dirtyDotHtml, cooledBadgeHtml, audioBtnHtml, hoverActionsHtml, closeBtnHtml]
-          .map((s) => s.trim())
+        const tooltipParts = [displayTitle];
+        if (tab.discarded) tooltipParts.push(`Sleeping (${tab.freedMemoryMB} MB saved)`);
+        else if (tab.memoryMB > 0) tooltipParts.push(`${tab.memoryMB} MB`);
+        if (tab.pinned) tooltipParts.push('Pinned');
+        tooltipParts.push('Right-click for options');
+
+        const badgesInner = [dirtyDotHtml, cooledIconHtml, audioBtnHtml, closeBtnHtml]
           .filter(Boolean)
           .join('');
 
         return `
           <div class="${classes}" data-tab-id="${escapeHtml(tab.id)}" title="${escapeHtml(tooltipParts.join(' · '))}">
             ${faviconHtml}
-            ${showTitle ? `<span class="tab-title">${escapeHtml(tab.title || 'New Tab')}</span>` : ''}
+            ${showTitle ? `<span class="tab-title">${escapeHtml(displayTitle)}</span>` : ''}
             ${badgesInner ? `<span class="tab-badges">${badgesInner}</span>` : ''}
           </div>
         `;
@@ -116,7 +113,7 @@ export class OvenTabStrip extends HTMLElement {
         ${itemsHtml}
         <button class="new-tab-btn" data-action="new-tab" id="${
           this.vertical ? 'sidebar-new-tab-btn' : 'top-new-tab-btn'
-        }" title="New Tab (Ctrl+T)">+</button>
+        }" title="New Tab (Ctrl+T)" aria-label="New Tab">${PLUS_SVG}</button>
       </div>
     `;
 
@@ -132,6 +129,11 @@ export class OvenTabStrip extends HTMLElement {
         const actionBtn = (ev.target as HTMLElement).closest<HTMLElement>('[data-action]');
         if (actionBtn) return;
         void window.oven.selectTab(tabId);
+      });
+
+      el.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        void window.oven.showTabContextMenu(tabId);
       });
 
       el.addEventListener('auxclick', (ev) => {
@@ -151,12 +153,8 @@ export class OvenTabStrip extends HTMLElement {
           void window.oven.createTab('oven://newtab', true);
         } else if (action === 'close' && tabId) {
           void window.oven.closeTab(tabId);
-        } else if (action === 'pin' && tabId) {
-          void window.oven.togglePinTab(tabId);
         } else if (action === 'mute' && tabId) {
           void window.oven.toggleMuteTab(tabId);
-        } else if (action === 'cool' && tabId) {
-          void window.oven.coolDownTab(tabId);
         }
       });
     });

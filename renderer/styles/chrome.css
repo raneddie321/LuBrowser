@@ -10,74 +10,55 @@ body {
   flex-direction: column;
   width: 100vw;
   height: 100vh;
-  background: var(--bg-obsidian);
+  background: var(--bg-canvas);
 }
 
-/* Top Chrome Header */
+/* Top Chrome Container */
 .chrome-top {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, hsl(24, 10%, 11.5%) 0%, var(--bg-hearth) 100%);
+  background: var(--bg-chrome);
   border-bottom: 1px solid var(--border-subtle);
-  box-shadow: var(--surface-specular);
   z-index: 20;
   flex-shrink: 0;
 }
 
 .oven-shell.is-incognito .chrome-top {
-  background: linear-gradient(180deg, hsl(18, 18%, 11%) 0%, hsl(20, 14%, 8.5%) 100%);
+  background: #0f111a;
 }
 
-/* Row 1: Titlebar + Horizontal Tab Strip */
+/* Row 1: Seamless Tab Strip + Native-Style Window Controls */
 .title-tab-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   height: 38px;
-  padding: 4px 6px 0 8px;
+  padding: 6px 0 0 8px;
   gap: 6px;
+  background: var(--bg-chrome);
   -webkit-app-region: drag;
 }
 
 .oven-shell.sidebar-mode .title-tab-row {
-  height: 32px;
+  height: 34px;
   padding-top: 0;
-}
-
-.brand-mark {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 8px 3px 6px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 11.5px;
-  letter-spacing: -0.01em;
-  color: var(--text-secondary);
-  -webkit-app-region: no-drag;
-  flex-shrink: 0;
-}
-
-.brand-ember {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--accent-amber-bright), var(--accent-copper));
-  box-shadow: 0 0 8px hsla(33, 94%, 54%, 0.45);
 }
 
 .incognito-pill {
   display: none;
   align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--accent-copper-soft);
-  color: var(--accent-amber-bright);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  margin-bottom: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(129, 140, 248, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  color: #c7d2fe;
+  font-size: 11px;
+  font-weight: 500;
   -webkit-app-region: no-drag;
+  flex-shrink: 0;
 }
 
 .oven-shell.is-incognito .incognito-pill {
@@ -100,12 +81,12 @@ oven-tab-strip.horizontal-strip {
 
 .tab-strip-inner {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-end;
+  gap: 3px;
   width: 100%;
+  height: 100%;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 3px;
 }
 
 .tab-strip-inner::-webkit-scrollbar {
@@ -116,67 +97,50 @@ oven-tab-strip.horizontal-strip {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  height: 30px;
-  min-width: 118px;
-  max-width: 215px;
-  flex: 1 1 175px;
-  padding: 0 7px 0 9px;
-  border-radius: var(--radius-sm);
+  gap: 8px;
+  height: 32px;
+  min-width: 120px;
+  max-width: 220px;
+  flex: 1 1 180px;
+  padding: 0 8px 0 11px;
+  border-radius: 9px 9px 0 0;
   background: transparent;
   color: var(--text-secondary);
   border: 1px solid transparent;
+  border-bottom: none;
   cursor: pointer;
-  transition: background 120ms var(--ease-snappy), color 120ms var(--ease-snappy);
+  transition: background 120ms var(--ease-ui), color 120ms var(--ease-ui);
   -webkit-app-region: no-drag;
 }
 
 .tab-item:hover {
-  background: var(--bg-iron);
+  background: rgba(255, 255, 255, 0.045);
   color: var(--text-primary);
 }
 
 .tab-item.is-active {
-  background: var(--bg-iron-active);
+  background: var(--bg-toolbar);
   color: var(--text-primary);
-  border-color: var(--border-strong);
-  box-shadow: var(--surface-specular);
-}
-
-.tab-item.is-active::after {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent-amber);
+  border-color: var(--border-subtle);
+  box-shadow: var(--specular-top);
 }
 
 .tab-item.is-pinned {
-  flex: 0 0 36px;
-  min-width: 36px;
-  max-width: 36px;
+  flex: 0 0 38px;
+  min-width: 38px;
+  max-width: 38px;
   justify-content: center;
   padding: 0;
-  background: var(--bg-iron);
-  border-color: var(--border-subtle);
-}
-
-.tab-item.is-pinned .tab-favicon-fallback {
-  background: var(--accent-amber-soft);
-  color: var(--accent-amber-bright);
 }
 
 .tab-item.is-discarded {
   color: var(--text-muted);
-  background: hsla(200, 20%, 14%, 0.25);
 }
 
-.tab-item.is-discarded .tab-favicon {
+.tab-item.is-discarded .tab-favicon,
+.tab-item.is-discarded .tab-favicon-svg {
   opacity: 0.45;
-  filter: saturate(0.35);
+  filter: grayscale(0.5);
 }
 
 .tab-favicon {
@@ -187,18 +151,18 @@ oven-tab-strip.horizontal-strip {
   object-fit: contain;
 }
 
-.tab-favicon-fallback {
+.tab-favicon-svg {
   width: 14px;
   height: 14px;
-  border-radius: 3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: hsla(32, 24%, 76%, 0.1);
-  color: var(--text-secondary);
-  font-size: 9.5px;
-  font-weight: 700;
+  color: var(--text-muted);
   flex-shrink: 0;
+}
+
+.tab-item.is-active .tab-favicon-svg {
+  color: var(--text-secondary);
 }
 
 .tab-title {
@@ -208,6 +172,7 @@ oven-tab-strip.horizontal-strip {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
+  font-weight: 450;
   letter-spacing: -0.005em;
 }
 
@@ -218,26 +183,23 @@ oven-tab-strip.horizontal-strip {
   flex-shrink: 0;
 }
 
-.tab-cooled-badge {
+.tab-cooled-icon {
   display: inline-flex;
   align-items: center;
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--cool-frost-soft);
-  color: var(--cool-frost);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  justify-content: center;
+  color: var(--cool-ice);
+  opacity: 0.78;
 }
 
 .tab-dirty-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--accent-amber);
+  background: var(--text-secondary);
 }
 
-.tab-micro-btn {
+.tab-close-btn,
+.tab-audio-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -245,30 +207,31 @@ oven-tab-strip.horizontal-strip {
   height: 18px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 5px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background 100ms ease, color 100ms ease;
+  transition: background 100ms ease, color 100ms ease, opacity 100ms ease;
 }
 
-.tab-micro-btn:hover {
-  background: hsla(30, 20%, 90%, 0.12);
+.tab-close-btn {
+  opacity: 0;
+}
+
+.tab-item:hover .tab-close-btn,
+.tab-item.is-active .tab-close-btn {
+  opacity: 0.8;
+}
+
+.tab-close-btn:hover,
+.tab-audio-btn:hover {
+  opacity: 1;
+  background: var(--bg-active);
   color: var(--text-primary);
 }
 
-.tab-micro-btn.audio-btn {
-  color: var(--accent-amber);
-}
-
-.tab-hover-actions {
-  display: none;
-  align-items: center;
-  gap: 1px;
-}
-
-.tab-item:hover .tab-hover-actions {
-  display: inline-flex;
+.tab-audio-btn {
+  color: var(--text-primary);
 }
 
 .new-tab-btn {
@@ -277,61 +240,78 @@ oven-tab-strip.horizontal-strip {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  margin-bottom: 2px;
+  margin-left: 2px;
+  border-radius: 7px;
+  border: none;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
   flex-shrink: 0;
+  transition: background 120ms ease, color 120ms ease;
   -webkit-app-region: no-drag;
 }
 
 .new-tab-btn:hover {
-  background: var(--bg-iron);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 /* Native-style Frameless Window Controls */
 .window-controls {
   display: inline-flex;
-  align-items: center;
-  gap: 2px;
+  align-items: stretch;
+  height: 38px;
   margin-left: auto;
+  margin-top: -6px;
   -webkit-app-region: no-drag;
   flex-shrink: 0;
 }
 
+.oven-shell.sidebar-mode .window-controls {
+  height: 34px;
+  margin-top: 0;
+}
+
 .win-ctrl-btn {
-  width: 30px;
-  height: 26px;
+  width: 44px;
+  height: 100%;
   border: none;
-  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
 }
 
 .win-ctrl-btn:hover {
-  background: var(--bg-iron-hover);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .win-ctrl-btn.close:hover {
-  background: var(--status-danger);
-  color: #fff;
+  background: #e5484d;
+  color: #ffffff;
 }
 
-/* Row 2: Navigation + Omnibox + Extensions + Live RAM Monitor */
+/* Row 2: Clean, Spacious Navigation Bar */
 .nav-toolbar-row {
   display: flex;
   align-items: center;
-  height: 42px;
+  height: 44px;
   padding: 0 10px;
-  gap: 7px;
+  gap: 8px;
+  background: var(--bg-toolbar);
   -webkit-app-region: no-drag;
+}
+
+.nav-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -341,29 +321,28 @@ oven-tab-strip.horizontal-strip {
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 1px solid transparent;
+  border: none;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background 120ms var(--ease-snappy), color 120ms var(--ease-snappy), border-color 120ms var(--ease-snappy);
+  transition: background 120ms var(--ease-ui), color 120ms var(--ease-ui);
   flex-shrink: 0;
   position: relative;
 }
 
 .icon-btn:hover:not(:disabled) {
-  background: var(--bg-iron);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .icon-btn.is-active {
-  background: var(--accent-amber-soft);
-  color: var(--accent-amber-bright);
-  border-color: hsla(33, 94%, 54%, 0.28);
+  background: var(--bg-active);
+  color: var(--text-primary);
 }
 
 .icon-btn:disabled {
-  opacity: 0.32;
+  opacity: 0.28;
   cursor: default;
 }
 
@@ -372,27 +351,17 @@ oven-tab-strip.horizontal-strip {
   height: 15px;
 }
 
-.badge-counter {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 14px;
-  height: 13px;
-  padding: 0 3px;
-  border-radius: 999px;
-  background: var(--accent-copper);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
+/* Centered Minimalist Pill Omnibox */
+.omnibox-region {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
   justify-content: center;
 }
 
-/* Unified Omnibox */
 oven-omnibox {
-  flex: 1;
-  min-width: 180px;
+  width: 100%;
+  max-width: 760px;
   display: flex;
 }
 
@@ -401,40 +370,33 @@ oven-omnibox {
   align-items: center;
   width: 100%;
   height: 32px;
-  padding: 0 6px 0 8px;
-  border-radius: var(--radius-md);
-  background: var(--bg-well);
+  padding: 0 6px 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-input);
   border: 1px solid var(--border-subtle);
-  gap: 7px;
-  transition: border-color 140ms var(--ease-snappy), box-shadow 140ms var(--ease-snappy);
+  gap: 8px;
+  transition: border-color 140ms var(--ease-ui), background 140ms var(--ease-ui);
+}
+
+.omnibox-shell:hover {
+  border-color: var(--border-strong);
 }
 
 .omnibox-shell:focus-within {
-  border-color: hsla(33, 94%, 54%, 0.55);
-  box-shadow: 0 0 0 2px hsla(33, 94%, 54%, 0.14);
+  background: #0d0f14;
+  border-color: var(--border-focus);
 }
 
-.omnibox-scheme-badge {
+.omnibox-icon {
   display: inline-flex;
   align-items: center;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  background: var(--bg-iron);
-  color: var(--text-secondary);
+  justify-content: center;
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 
-.omnibox-scheme-badge.is-oven {
-  background: var(--accent-amber-soft);
-  color: var(--accent-amber-bright);
-}
-
-.omnibox-scheme-badge.is-secure {
-  background: var(--status-ok-soft);
-  color: var(--status-ok);
+.omnibox-icon.is-secure {
+  color: var(--text-secondary);
 }
 
 .omnibox-input {
@@ -454,50 +416,38 @@ oven-omnibox {
   color: var(--text-muted);
 }
 
-.engine-select {
-  height: 22px;
-  padding: 0 6px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-hearth);
-  color: var(--text-secondary);
-  font-size: 10.5px;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-}
-
 .bookmark-star-btn {
   width: 24px;
   height: 24px;
   border: none;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  opacity: 0.65;
+  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
 }
 
 .bookmark-star-btn:hover {
-  background: var(--bg-iron);
+  opacity: 1;
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .bookmark-star-btn.is-bookmarked {
-  color: var(--accent-amber);
+  opacity: 1;
+  color: var(--text-primary);
 }
 
-/* Chrome Extension Action Strip (`<browser-action-list>`) */
-.extension-actions-wrap {
+/* Right Toolbar Actions */
+.toolbar-right {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 0 3px;
-  border-left: 1px solid var(--border-subtle);
-  border-right: 1px solid var(--border-subtle);
-  min-height: 24px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 browser-action-list {
@@ -509,15 +459,15 @@ browser-action-list {
 browser-action-list::part(action) {
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: 7px;
   cursor: pointer;
 }
 
 browser-action-list::part(action):hover {
-  background-color: hsla(30, 20%, 90%, 0.12);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Live RAM Gauge + 1-Click Cool Down */
+/* Understated Monochrome Live RAM Pill */
 oven-ram-gauge {
   display: inline-flex;
   align-items: center;
@@ -527,9 +477,9 @@ oven-ram-gauge {
 .ram-pill-group {
   display: inline-flex;
   align-items: center;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-well);
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-input);
   border: 1px solid var(--border-subtle);
   overflow: hidden;
 }
@@ -537,57 +487,55 @@ oven-ram-gauge {
 .ram-readout-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   height: 100%;
-  padding: 0 9px;
+  padding: 0 9px 0 10px;
   border: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   cursor: pointer;
   font-size: 11.5px;
+  transition: background 120ms ease, color 120ms ease;
 }
 
 .ram-readout-btn:hover {
-  background: var(--bg-iron);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
-.ram-thermal-bar {
-  width: 28px;
-  height: 5px;
-  border-radius: 999px;
-  background: hsla(30, 14%, 80%, 0.12);
-  overflow: hidden;
+.ram-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  flex-shrink: 0;
 }
 
-.ram-thermal-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--status-ok), var(--accent-amber));
-  transition: width 280ms var(--ease-snappy);
+.ram-status-dot.is-warm {
+  background: #94a3b8;
 }
 
 .cool-all-quick-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  width: 28px;
   height: 100%;
-  padding: 0 8px;
+  padding: 0;
   border: none;
   border-left: 1px solid var(--border-subtle);
-  background: hsla(198, 52%, 64%, 0.09);
-  color: var(--cool-frost);
-  font-size: 11px;
-  font-weight: 600;
+  background: transparent;
+  color: var(--text-muted);
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
 }
 
 .cool-all-quick-btn:hover {
-  background: hsla(198, 52%, 64%, 0.2);
-  color: #e6f6ff;
+  background: var(--cool-ice-soft);
+  color: var(--cool-ice);
 }
 
-/* Row 3: Persistent Bookmarks Bar */
+/* Optional Bookmarks Bar (toggled via Ctrl+Shift+B or Menu) */
 oven-bookmarks-bar {
   display: block;
 }
@@ -595,10 +543,11 @@ oven-bookmarks-bar {
 .bookmarks-row {
   display: flex;
   align-items: center;
-  height: 28px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 12px;
   gap: 4px;
-  border-top: 1px solid hsla(30, 16%, 82%, 0.05);
+  background: var(--bg-toolbar);
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -610,10 +559,10 @@ oven-bookmarks-bar {
 .bookmark-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   height: 22px;
   padding: 0 8px;
-  border-radius: var(--radius-xs);
+  border-radius: 6px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
@@ -621,25 +570,33 @@ oven-bookmarks-bar {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: background 100ms ease, color 100ms ease;
 }
 
 .bookmark-chip:hover {
-  background: var(--bg-iron);
+  background: var(--bg-hover);
   color: var(--text-primary);
+}
+
+.bookmark-chip-icon {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  object-fit: contain;
 }
 
 .bookmark-chip-remove {
   opacity: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
-  padding: 0 2px;
+  margin-left: 2px;
 }
 
 .bookmark-chip:hover .bookmark-chip-remove {
   opacity: 0.85;
 }
 
-/* Body Workspace Row: Left Vertical Sidebar + Center WebContentsView Slot + Right Utility Drawer */
+/* Body Workspace Row */
 .workspace-row {
   flex: 1;
   min-height: 0;
@@ -649,14 +606,15 @@ oven-bookmarks-bar {
   pointer-events: none;
 }
 
+/* Optional Collapsible Vertical Sidebar */
 .vertical-sidebar {
-  width: 234px;
-  background: var(--bg-hearth);
+  width: 236px;
+  background: var(--bg-chrome);
   border-right: 1px solid var(--border-subtle);
   display: none;
   flex-direction: column;
   padding: 8px;
-  gap: 6px;
+  gap: 4px;
   pointer-events: auto;
   overflow-y: auto;
 }
@@ -669,19 +627,36 @@ oven-bookmarks-bar {
   flex-direction: column;
   align-items: stretch;
   overflow-x: visible;
+  gap: 3px;
 }
 
 .vertical-sidebar .tab-item {
   max-width: none;
-  flex: 0 0 32px;
+  flex: 0 0 34px;
+  height: 34px;
   width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.vertical-sidebar .tab-item.is-active {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
 }
 
 .vertical-sidebar .tab-item.is-pinned {
   max-width: none;
   width: 100%;
   justify-content: flex-start;
-  padding: 0 9px;
+  padding: 0 10px;
+}
+
+.vertical-sidebar .new-tab-btn {
+  width: 100%;
+  height: 32px;
+  margin: 4px 0 0;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-sm);
 }
 
 .center-viewport-slot {
@@ -689,16 +664,16 @@ oven-bookmarks-bar {
   min-width: 0;
 }
 
-/* Right Side Utility Drawer (RAM Cooling Inspector + Downloads) */
+/* Right Side Utility Drawer (Memory & Downloads) */
 oven-utility-drawer {
   display: flex;
   pointer-events: auto;
 }
 
 .utility-drawer {
-  width: 344px;
+  width: 336px;
   height: 100%;
-  background: var(--bg-hearth);
+  background: var(--bg-chrome);
   border-left: 1px solid var(--border-subtle);
   display: none;
   flex-direction: column;
@@ -719,39 +694,43 @@ oven-utility-drawer {
 
 .drawer-tabs {
   display: inline-flex;
-  gap: 4px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
 }
 
 .drawer-tab-btn {
   padding: 4px 10px;
-  border-radius: var(--radius-xs);
-  border: 1px solid transparent;
+  border-radius: 6px;
+  border: none;
   background: transparent;
   color: var(--text-secondary);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
 }
 
 .drawer-tab-btn.is-active {
-  background: var(--accent-amber-soft);
-  color: var(--accent-amber-bright);
-  border-color: hsla(33, 94%, 54%, 0.25);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
 }
 
 .drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .panel-card {
-  padding: 11px 12px;
+  padding: 12px;
   border-radius: var(--radius-md);
-  background: var(--bg-iron);
+  background: var(--bg-toolbar);
   border: 1px solid var(--border-subtle);
 }
 
@@ -762,47 +741,86 @@ oven-utility-drawer {
 }
 
 .metric-tile {
-  padding: 8px 10px;
+  padding: 9px 10px;
   border-radius: var(--radius-sm);
-  background: var(--bg-well);
+  background: var(--bg-input);
   border: 1px solid var(--border-subtle);
 }
 
 .metric-label {
   font-size: 10.5px;
   color: var(--text-muted);
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .metric-value {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
-.metric-value.amber {
-  color: var(--accent-amber-bright);
-}
-
-.metric-value.frost {
-  color: var(--cool-frost);
+.metric-value.ice {
+  color: var(--cool-ice);
 }
 
 .primary-action-btn {
   width: 100%;
-  padding: 8px 12px;
+  height: 34px;
+  padding: 0 12px;
   border-radius: var(--radius-sm);
-  border: 1px solid hsla(33, 94%, 54%, 0.4);
-  background: linear-gradient(180deg, hsl(32, 88%, 48%), hsl(22, 82%, 42%));
-  color: #fff;
+  border: none;
+  background: var(--accent-primary);
+  color: var(--accent-primary-text);
   font-weight: 600;
   font-size: 12px;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 hsla(40, 100%, 88%, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: opacity 120ms ease, transform 100ms ease;
 }
 
 .primary-action-btn:hover {
-  filter: brightness(1.08);
+  opacity: 0.92;
+}
+
+.drawer-select {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  outline: none;
+  cursor: pointer;
+}
+
+.switch-btn {
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.switch-btn.is-on {
+  background: var(--status-ok);
+  border-color: var(--status-ok);
+  justify-content: flex-end;
+}
+
+.switch-knob {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
 }
 
 .tab-mem-list {
@@ -816,9 +834,9 @@ oven-utility-drawer {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background: var(--bg-well);
+  background: var(--bg-input);
   border: 1px solid var(--border-subtle);
 }
 
@@ -828,42 +846,45 @@ oven-utility-drawer {
 }
 
 .tab-mem-title {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .tab-mem-sub {
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--text-muted);
+  margin-top: 1px;
 }
 
 .shared-pid-tag {
   display: inline-block;
-  padding: 0 4px;
-  border-radius: 3px;
-  background: var(--accent-amber-soft);
-  color: var(--accent-amber-bright);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font-size: 9.5px;
 }
 
 .toast-banner {
   position: fixed;
-  bottom: 14px;
+  bottom: 16px;
   right: 16px;
-  padding: 8px 13px;
+  padding: 9px 14px;
   border-radius: var(--radius-sm);
-  background: hsl(24, 12%, 14%);
-  border: 1px solid hsla(33, 94%, 54%, 0.35);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
   color: var(--text-primary);
   font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   z-index: 60;
   pointer-events: auto;
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 160ms ease, transform 160ms ease;
+  transition: opacity 150ms ease, transform 150ms ease;
 }
 
 .toast-banner.is-visible {

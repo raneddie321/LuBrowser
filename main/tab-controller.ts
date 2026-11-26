@@ -38,7 +38,7 @@ interface TabRecord {
 }
 
 const DEFAULT_INSETS: LayoutInsets = {
-  top: 112,
+  top: 82,
   left: 0,
   right: 0,
   bottom: 0,
@@ -619,7 +619,7 @@ export class OvenWindowTabController {
       },
     });
 
-    view.setBackgroundColor('#141210');
+    view.setBackgroundColor('#0d0e11');
     const wc = view.webContents;
 
     // Open target="_blank" / window.open links as tabs instead of uncontrolled popup windows

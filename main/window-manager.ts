@@ -61,7 +61,7 @@ export class OvenWindowManager {
       minHeight: 540,
       frame: false,
       titleBarStyle: 'hidden',
-      backgroundColor: '#141210',
+      backgroundColor: '#0d0e11',
       title: incognito ? 'Oven Browser — Temp Session' : 'Oven Browser',
       show: false,
       webPreferences: {

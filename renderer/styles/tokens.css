@@ -1,46 +1,47 @@
 :root {
-  /* Cast-Iron & Hearth Dark Surfaces */
-  --bg-obsidian: hsl(24, 11%, 7%);
-  --bg-hearth: hsl(24, 10%, 10%);
-  --bg-iron: hsl(24, 9%, 13%);
-  --bg-iron-hover: hsl(24, 9%, 17%);
-  --bg-iron-active: hsl(25, 11%, 19%);
-  --bg-well: hsl(24, 14%, 5.5%);
+  /* Neutral Dark Graphite Surfaces — Crisp, Calm, Zero Yellow/Brown Cast */
+  --bg-canvas: #0d0e11;
+  --bg-chrome: #111318;
+  --bg-toolbar: #171920;
+  --bg-surface: #1c1f27;
+  --bg-surface-elevated: #222631;
+  --bg-input: #101217;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.11);
 
-  /* Subtle Surface Depth & Specular Hairlines */
-  --border-subtle: hsla(30, 16%, 82%, 0.08);
-  --border-strong: hsla(30, 18%, 85%, 0.14);
-  --surface-specular: inset 0 1px 0 hsla(34, 40%, 92%, 0.05);
+  /* Crisp Hairlines & Subtle Depth */
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.13);
+  --border-focus: rgba(255, 255, 255, 0.28);
+  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.045);
 
-  /* Warm Amber & Burnished Copper Identity */
-  --accent-amber: hsl(33, 94%, 54%);
-  --accent-amber-bright: hsl(37, 96%, 62%);
-  --accent-amber-soft: hsla(33, 94%, 54%, 0.14);
-  --accent-copper: hsl(19, 78%, 48%);
-  --accent-copper-soft: hsla(19, 78%, 48%, 0.16);
+  /* Refined Monochrome + Semantic Status Accents */
+  --accent-primary: #eef0f5;
+  --accent-primary-text: #101217;
+  --accent-blue: #60a5fa;
+  --accent-blue-soft: rgba(96, 165, 250, 0.13);
+  --cool-ice: #7dd3fc;
+  --cool-ice-soft: rgba(125, 211, 252, 0.12);
+  --status-ok: #34d399;
+  --status-ok-soft: rgba(52, 211, 153, 0.12);
+  --status-danger: #f87171;
+  --status-danger-soft: rgba(248, 113, 113, 0.13);
 
-  /* Semantic Telemetry Accents */
-  --cool-frost: hsl(198, 52%, 64%);
-  --cool-frost-soft: hsla(198, 52%, 64%, 0.14);
-  --status-ok: hsl(152, 58%, 48%);
-  --status-ok-soft: hsla(152, 58%, 48%, 0.14);
-  --status-danger: hsl(4, 76%, 58%);
-  --status-danger-soft: hsla(4, 76%, 58%, 0.15);
-
-  /* Typography & Hierarchy */
-  --text-primary: hsl(34, 24%, 93%);
-  --text-secondary: hsl(28, 10%, 66%);
-  --text-muted: hsl(26, 8%, 46%);
+  /* Typography */
+  --text-primary: #eef0f5;
+  --text-secondary: #98a0ae;
+  --text-muted: #616978;
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
 
-  /* Radii & Motion */
+  /* Geometry & Motion */
   --radius-xs: 5px;
-  --radius-sm: 7px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 11px;
   --radius-lg: 14px;
-  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --radius-pill: 999px;
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
 }
 
 *,
@@ -53,11 +54,11 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--bg-obsidian);
+  background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
