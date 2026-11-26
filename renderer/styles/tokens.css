@@ -1,0 +1,75 @@
+:root {
+  /* Cast-Iron & Hearth Dark Surfaces */
+  --bg-obsidian: hsl(24, 11%, 7%);
+  --bg-hearth: hsl(24, 10%, 10%);
+  --bg-iron: hsl(24, 9%, 13%);
+  --bg-iron-hover: hsl(24, 9%, 17%);
+  --bg-iron-active: hsl(25, 11%, 19%);
+  --bg-well: hsl(24, 14%, 5.5%);
+
+  /* Subtle Surface Depth & Specular Hairlines */
+  --border-subtle: hsla(30, 16%, 82%, 0.08);
+  --border-strong: hsla(30, 18%, 85%, 0.14);
+  --surface-specular: inset 0 1px 0 hsla(34, 40%, 92%, 0.05);
+
+  /* Warm Amber & Burnished Copper Identity */
+  --accent-amber: hsl(33, 94%, 54%);
+  --accent-amber-bright: hsl(37, 96%, 62%);
+  --accent-amber-soft: hsla(33, 94%, 54%, 0.14);
+  --accent-copper: hsl(19, 78%, 48%);
+  --accent-copper-soft: hsla(19, 78%, 48%, 0.16);
+
+  /* Semantic Telemetry Accents */
+  --cool-frost: hsl(198, 52%, 64%);
+  --cool-frost-soft: hsla(198, 52%, 64%, 0.14);
+  --status-ok: hsl(152, 58%, 48%);
+  --status-ok-soft: hsla(152, 58%, 48%, 0.14);
+  --status-danger: hsl(4, 76%, 58%);
+  --status-danger-soft: hsla(4, 76%, 58%, 0.15);
+
+  /* Typography & Hierarchy */
+  --text-primary: hsl(34, 24%, 93%);
+  --text-secondary: hsl(28, 10%, 66%);
+  --text-muted: hsl(26, 8%, 46%);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+
+  /* Radii & Motion */
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

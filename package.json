@@ -1,0 +1,29 @@
+{
+  "name": "oven-browser",
+  "version": "0.1.0",
+  "description": "Oven Browser — A fast, lightweight, Chromium-based desktop browser engineered for minimal RAM consumption and Chrome extension compatibility.",
+  "main": "dist/main/index.js",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "start": "npm run build && electron .",
+    "test:e2e": "npm run build && xvfb-run -a node scripts/verify-oven.mjs"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "adm-zip": "^0.5.16",
+    "cross-fetch": "^4.1.0",
+    "electron-chrome-extensions": "^4.10.0",
+    "electron-chrome-web-store": "^0.13.0"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
+    "@types/chrome": "^0.0.287",
+    "@types/node": "^22.10.0",
+    "electron": "latest",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

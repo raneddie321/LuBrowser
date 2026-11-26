@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Oven Browser Start Page — Low-RAM Chromium engine with network ad blocking and smart tab cooling." />
+    <title>New Tab — Oven Browser</title>
+    <link rel="stylesheet" href="oven://assets/styles/tokens.css" />
+    <link rel="stylesheet" href="oven://assets/pages/internal.css" />
+  </head>
+  <body>
+    <div class="internal-container">
+      <nav class="internal-nav">
+        <div class="internal-brand">
+          <span class="internal-ember"></span>
+          <strong>Oven Browser</strong>
+          <span class="tag amber">Cooling Engine Active</span>
+        </div>
+        <div class="internal-links">
+          <a class="nav-pill is-active" href="oven://newtab">Start</a>
+          <a class="nav-pill" href="oven://extensions">Extensions</a>
+          <a class="nav-pill" href="oven://history">History</a>
+        </div>
+      </nav>
+
+      <section class="hero-center">
+        <h1>Fast. Quiet. Cool on Memory.</h1>
+        <p class="subtitle">
+          Shared-site renderers, automatic background tab cooling, and pre-renderer ad blocking.
+        </p>
+
+        <form id="newtab-search-form" class="hero-search-form">
+          <input
+            id="newtab-search-input"
+            class="hero-search-input"
+            type="text"
+            placeholder="Search the web or enter a URL..."
+            autofocus
+          />
+          <button type="submit" class="btn btn-amber" id="newtab-go-btn">Go</button>
+        </form>
+      </section>
+
+      <section class="stats-strip" aria-label="Live Cooling Telemetry">
+        <div class="stat-card">
+          <div class="stat-card-label">Total Browser Footprint</div>
+          <div class="stat-card-value tabular" id="nt-ram-total" style="color: var(--accent-amber-bright);">-- MB</div>
+          <div class="stat-card-sub tabular" id="nt-chrome-ui">Chrome UI Shell: -- MB</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-label">Memory Freed by Cool Down</div>
+          <div class="stat-card-value tabular" id="nt-saved-ram" style="color: var(--cool-frost);">0 MB</div>
+          <div class="stat-card-sub" id="nt-cooled-tabs">0 sleeping tabs · 5m idle timer</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-label">Ads &amp; Trackers Blocked</div>
+          <div class="stat-card-value tabular" id="nt-ads-blocked" style="color: var(--status-ok);">0</div>
+          <div class="stat-card-sub" id="nt-adblock-source">Network-layer filter active</div>
+        </div>
+      </section>
+
+      <section>
+        <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px;">
+          Quick Launch &amp; Bookmarks
+        </div>
+        <div id="nt-bookmarks-grid" class="quick-grid"></div>
+      </section>
+    </div>
+
+    <script src="oven://assets/pages/newtab.js"></script>
+  </body>
+</html>

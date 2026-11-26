@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Oven Browser Local History — Fast searchable browsing log." />
+    <title>History — Oven Browser</title>
+    <link rel="stylesheet" href="oven://assets/styles/tokens.css" />
+    <link rel="stylesheet" href="oven://assets/pages/internal.css" />
+  </head>
+  <body>
+    <div class="internal-container">
+      <nav class="internal-nav">
+        <div class="internal-brand">
+          <span class="internal-ember"></span>
+          <strong>oven://history</strong>
+        </div>
+        <div class="internal-links">
+          <a class="nav-pill" href="oven://newtab">Start</a>
+          <a class="nav-pill" href="oven://extensions">Extensions</a>
+          <a class="nav-pill is-active" href="oven://history">History</a>
+        </div>
+      </nav>
+
+      <h1>Local Browsing History</h1>
+      <p class="subtitle">
+        Stored locally on disk. Temp / Incognito sessions are never recorded.
+      </p>
+
+      <section class="toolbar-card">
+        <input
+          id="history-search-input"
+          class="text-input"
+          style="flex: 1;"
+          type="text"
+          placeholder="Search visited titles and URLs..."
+        />
+        <button id="clear-history-btn" class="btn btn-danger">Clear All History</button>
+      </section>
+
+      <section id="history-list" class="ext-list" aria-label="Visited Pages"></section>
+    </div>
+
+    <script src="oven://assets/pages/history.js"></script>
+  </body>
+</html>
